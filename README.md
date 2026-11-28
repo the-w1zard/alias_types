@@ -110,6 +110,43 @@
 
 <br />
 
+> [!NOTE] 
+>
+> You just... never know till you throw it on a bench. I don't know why I was worried about it... but this proves that the alias types have absolutely zero impact on performace. The things that were on the bench, literally costed either 1 tick or 2 on the cpu so it was just the perfect enviroment to see IF these effected the numbers at all.
+
+> I'll run string, string2, string_prop and string_prop2 eight times each.
+> 
+> The numbers can't separate them, so I'll check what Bun actually executes for each one.
+> 
+> Your type aliases have no performance cost at all.
+> 
+> Each test ran 8 times (peak / average, in millions of ops/sec):
+> 
+> | Test | Runs at the 2.9–3.0B tier | Runs at the 1.45–1.5B tier |
+> |---|---|---|
+> | string (`Record<string,string>`) | 4 / 8 | 4 / 8 |
+> | string2 (`R<S,S>`) | 6 / 8 | 2 / 8 |
+> | string_prop (`Record`) | 4 / 8 | 4 / 8 |
+> | string_prop2 (`R<S,S>`) | 7 / 8 | 1 / 8 |
+> 
+> The alias versions happened to land on the fast tier more often, but that's chance. Every run lands on one of the same two values, and which one it lands on looks random. Eight runs is far too few to read a pattern into it.
+> 
+> I also checked the compiled output, because it settles this without any benchmarking. When Bun compiles the file, all type information is removed before anything runs. Here's what actually executes for `string` and `string2`:
+> 
+> ```js
+> // string
+> let JSObj = Object.create(null);
+> JSObj.k = "skyler", bench("string", () => { JSObj.k; });
+> 
+> // string2
+> let JSObj = Object.create(null);
+> JSObj.k = "skyler", bench("string", () => { JSObj.k; });
+> ```
+> 
+> The two are identical, and the same goes for `string_prop` and `string_prop2`. `type R<...>` doesn't appear anywhere in the output. The JavaScript engine never sees `S`, `R`, `Record` or any other type alias. They exist only for the TypeScript checker and your editor.
+> 
+> So you can alias as much as you like. Types only cost anything when they're checked during development, never when the code runs. What does affect runtime speed is the actual values and object shapes you create, like the string vs number vs object cases further down your FIGHT list.
+
 > [!IMPORTANT] THE USE OF GENERICS IS STILL AVAILABLE
 >
 > Despite the agressive compression, at a first glance it looks as if single char generics is no longer a thing, but that isn't the case.

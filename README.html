@@ -224,6 +224,58 @@ S = string</p>
 <img src="file:///f:\alias_types\icons\ex.png">
 </span>
 <br />
+<div class="markdown-alert markdown-alert-note"><p class="markdown-alert-title"><svg class="octicon octicon-info mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>Note</p><p></p>
+<p>You just... never know till you throw it on a bench. I don't know why I was worried about it... but this proves that the alias types have absolutely zero impact on performace. The things that were on the bench, literally costed either 1 tick or 2 on the cpu so it was just the perfect enviroment to see IF these effected the numbers at all.</p>
+</div>
+<blockquote>
+<p>I'll run string, string2, string_prop and string_prop2 eight times each.</p>
+<p>The numbers can't separate them, so I'll check what Bun actually executes for each one.</p>
+<p>Your type aliases have no performance cost at all.</p>
+<p>Each test ran 8 times (peak / average, in millions of ops/sec):</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Runs at the 2.9–3.0B tier</th>
+<th>Runs at the 1.45–1.5B tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>string (<code>Record&lt;string,string&gt;</code>)</td>
+<td>4 / 8</td>
+<td>4 / 8</td>
+</tr>
+<tr>
+<td>string2 (<code>R&lt;S,S&gt;</code>)</td>
+<td>6 / 8</td>
+<td>2 / 8</td>
+</tr>
+<tr>
+<td>string_prop (<code>Record</code>)</td>
+<td>4 / 8</td>
+<td>4 / 8</td>
+</tr>
+<tr>
+<td>string_prop2 (<code>R&lt;S,S&gt;</code>)</td>
+<td>7 / 8</td>
+<td>1 / 8</td>
+</tr>
+</tbody>
+</table>
+<p>The alias versions happened to land on the fast tier more often, but that's chance. Every run lands on one of the same two values, and which one it lands on looks random. Eight runs is far too few to read a pattern into it.</p>
+<p>I also checked the compiled output, because it settles this without any benchmarking. When Bun compiles the file, all type information is removed before anything runs. Here's what actually executes for <code>string</code> and <code>string2</code>:</p>
+<pre><code class="language-js"><span class="hljs-comment">// string</span>
+<span class="hljs-keyword">let</span> <span class="hljs-title class_">JSObj</span> = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-literal">null</span>);
+<span class="hljs-title class_">JSObj</span>.<span class="hljs-property">k</span> = <span class="hljs-string">&quot;skyler&quot;</span>, <span class="hljs-title function_">bench</span>(<span class="hljs-string">&quot;string&quot;</span>, <span class="hljs-function">() =&gt;</span> { <span class="hljs-title class_">JSObj</span>.<span class="hljs-property">k</span>; });
+
+<span class="hljs-comment">// string2</span>
+<span class="hljs-keyword">let</span> <span class="hljs-title class_">JSObj</span> = <span class="hljs-title class_">Object</span>.<span class="hljs-title function_">create</span>(<span class="hljs-literal">null</span>);
+<span class="hljs-title class_">JSObj</span>.<span class="hljs-property">k</span> = <span class="hljs-string">&quot;skyler&quot;</span>, <span class="hljs-title function_">bench</span>(<span class="hljs-string">&quot;string&quot;</span>, <span class="hljs-function">() =&gt;</span> { <span class="hljs-title class_">JSObj</span>.<span class="hljs-property">k</span>; });
+</code></pre>
+<p>The two are identical, and the same goes for <code>string_prop</code> and <code>string_prop2</code>. <code>type R&lt;...&gt;</code> doesn't appear anywhere in the output. The JavaScript engine never sees <code>S</code>, <code>R</code>, <code>Record</code> or any other type alias. They exist only for the TypeScript checker and your editor.</p>
+<p>So you can alias as much as you like. Types only cost anything when they're checked during development, never when the code runs. What does affect runtime speed is the actual values and object shapes you create, like the string vs number vs object cases further down your FIGHT list.</p>
+</blockquote>
 <div class="markdown-alert markdown-alert-important"><p class="markdown-alert-title"><svg class="octicon octicon-report mr-2" viewBox="0 0 16 16" version="1.1" width="16" height="16" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>THE USE OF GENERICS IS STILL AVAILABLE</p><p></p>
 <p>Despite the agressive compression, at a first glance it looks as if single char generics is no longer a thing, but that isn't the case.</p>
 <ul>
