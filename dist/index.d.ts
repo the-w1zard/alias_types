@@ -260,6 +260,8 @@ declare global {
     type RET<T extends (...args: A) => A> = ReturnType<T>;
     type RSO = ResizeObserver;
     var RSO: typeof ResizeObserver;
+    type RF = typeof Reflect;
+    var RF: typeof Reflect;
     type S = string;
     var S: StringConstructor;
     type STR<T> = T extends S ? T : never;

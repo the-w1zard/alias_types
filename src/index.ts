@@ -533,6 +533,8 @@ declare global {
     type RSO = ResizeObserver;
     var RSO: typeof ResizeObserver;
 
+    type RF = typeof Reflect;
+    var RF: typeof Reflect;
 
     // #endregion
     //                                                                                                   [S]
